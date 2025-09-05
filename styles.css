@@ -1,0 +1,41 @@
+body {
+    background-color: #262222;
+}
+h1 {
+    padding-top: 20px;
+    text-align: center;
+    color: rgb(195, 216, 213);
+}
+/* . is used for class, we define the class in div and apply styles here*/
+.button-grid-div {
+    padding-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* creates 4 collums of same width */
+    gap: 10px;
+    max-width: fit-content;
+    margin: 0 auto;
+}
+
+/* styles buttons inside class */
+.button-grid-div button {
+    padding: 9px;
+    background-color: rgb(55, 58, 57);
+    border: 2px solid;
+    border-color: #262222;
+    width: 52px;
+    color: rgb(190, 189, 189);
+    border-radius: 20px;
+}
+.input-div {
+    padding-top: 30px;
+}
+input {
+    width: 180px;
+    height: 20px;
+    display: block;
+    margin: 0 auto;
+    background-color: rgb(55, 58, 57);
+    color: rgb(190, 189, 189);
+    text-align: right;
+    border-radius: 20px;
+}

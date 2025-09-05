@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <!--metadata for browser search engines, not required but useful in prod apps-->
+        <meta charset="utf-8" />
+        <!--default character encoding html5-->
+        <meta lang="en" />
+        <title>Calculator</title>
+        <!--link to external stylesheeet-->
+        <link rel="stylesheet" href="styles.css" />
+    </head>
+    <body>
+        <h1>Calculator</h1>
+        <div class="input-div">
+            <!--input where calculations will show-->
+            <input type="text" id="calculation" />
+        </div>
+        <div class="button-grid-div">
+            <!--calculator buttons-->
+            <!--grid is applyed to this class through the css-->
+            <button type="button" onclick="pressedNum('1')">1</button>
+            <button type="button" onclick="pressedNum('2')">2</button>
+            <button type="button" onclick="pressedNum('3')">3</button>
+            <button type="button" onclick="pressedNum('4')">4</button>
+            <button type="button" onclick="pressedNum('5')">5</button>
+            <button type="button" onclick="pressedNum('6')">6</button>
+            <button type="button" onclick="pressedNum('7')">7</button>
+            <button type="button" onclick="pressedNum('8')">8</button>
+            <button type="button" onclick="pressedNum('9')">9</button>
+            <button type="button" onClick="pressedOperator('+')">+</button>
+            <button type="button" id="subtract" onClick="pressedOperator('-')">
+                -
+            </button>
+            <button type="button" id="multiply" onClick="pressedOperator('*')">
+                *
+            </button>
+            <button type="button" id="divide" onClick="pressedOperator('/')">
+                /
+            </button>
+            <button type="button" id="clear" onClick="pressedOperator('AC')">
+                AC
+            </button>
+            <button type="button" id="clear" onClick="pressedOperator('CE')">
+                CE
+            </button>
+            <button type="button" id="equals" onClick="pressedOperator('=')">
+                =
+            </button>
+            <button
+                type="button"
+                id="parentheses"
+                onClick="pressedOperator('&lpar;')"
+            >
+                <!-- use '&lpar' to generate left par, check if this is needed over (-->
+                &lpar;
+            </button>
+            <!-- &lpar; needed for parenthesis as text-->
+            <button
+                type="button"
+                id="parentheses"
+                onClick="pressedOperator('&rpar;')"
+            >
+                <!-- use '&rpar' to generate right par-->
+                &rpar;
+            </button>
+            <button type="button" id="sqrt" onClick="pressedOperator('sqrt')">
+                &radic;
+            </button>
+            <button type="button" id="dot" onClick="pressedOperator('.')">
+                .
+            </button>
+        </div>
+        <script>
+            let currentInput = "";
+            //pressedNum function triggers whenever a user clicks a number
+            function pressedNum(number) {
+                currentInput += number;
+                document.getElementById("calculation").value = currentInput;
+                document.activeElement.blur(); //stops annoying focus on button after clicking allowing for enter spam
+            }
+            //pressedOperator triggers whenever a user clicks an operator
+            function pressedOperator(operator) {
+                switch (operator) {
+                    case "AC": //case 1 "AC is pressed"
+                        currentInput = "";
+                        break;
+                    case "sqrt": //case 2 "√" is pressed"
+                        if (/[0-9]$/.test(currentInput)) {
+                            //add a * before the √ if the last digit of input is a number
+                            currentInput += "*√(";
+                        } else {
+                            currentInput += "√(";
+                        }
+                        break;
+                    case "=": //case 3 "=" is pressed
+                        if (currentInput.slice(-1) === "=") return; //avoid hitting enter twice in a row error
+                        if (currentInput.trim() === "") return; //avoids calculating nothing
+                        try {
+                            let cleanInput = currentInput.replace(
+                                /√\(/g,
+                                "Math.sqrt("
+                            ); //√ not usable in eval() so replacing here
+                            if (cleanInput.includes("Math.sqrt(")) {
+                                //using this if statment to add the number of closing pars we need to avoid eval errors
+                                let leftparCounter = 1;
+                                let rightparCounter = 0;
+                                for (let i = 0; i < cleanInput.length; i++) {
+                                    if (cleanInput[i] === "(") {
+                                        leftparCounter++;
+                                    }
+                                    if (cleanInput[i] === ")") {
+                                        rightparCounter++;
+                                    }
+                                }
+                                if (leftparCounter > rightparCounter) {
+                                    let pardifference =
+                                        leftparCounter - rightparCounter;
+                                    for (
+                                        let i = 0;
+                                        i < pardifference - 1;
+                                        i++
+                                    ) {
+                                        cleanInput += ")";
+                                    }
+                                }
+                            }
+                            currentInput = eval(cleanInput).toString(); //where the calculations happen
+                            document.getElementById("calculation").value =
+                                currentInput;
+                        } catch {
+                            currentInput = "Error";
+                        }
+                        break;
+                    case "CE": //case 4 CE is pressed, remove last digit of input
+                        if (currentInput.length >= 1) {
+                            currentInput = currentInput.slice(0, -1);
+                        }
+                        break;
+                    default: //default case, add operator to input
+                        currentInput += operator;
+                }
+                document.getElementById("calculation").value = currentInput;
+                document.activeElement.blur();
+            }
+            //adding keyboard functionality
+            addEventListener("keydown", function (e) {
+                switch (e.keyCode) {
+                    ///numbers assiociated with cases below are related to the pressedNum keycode for each case
+                    case 49:
+                        pressedNum("1");
+                        break;
+                    case 50:
+                        pressedNum("2");
+                        break;
+                    case 51:
+                        pressedNum("3");
+                        break;
+                    case 52:
+                        pressedNum("4");
+                        break;
+                    case 53:
+                        pressedNum("5");
+                        break;
+                    case 54:
+                        pressedNum("6");
+                        break;
+                    case 55:
+                        pressedNum("7");
+                        break;
+                    case 56:
+                        if (e.shiftKey) {
+                            pressedOperator("*");
+                        } else {
+                            pressedNum("8");
+                        }
+                        break;
+                    case 57:
+                        pressedNum("9");
+                        break;
+                    //numbers assiociated with cases below related to the the pressedOperators keycode for each case.
+                    case 13:
+                        pressedOperator("=");
+                        break;
+                    case 187:
+                        if (e.shiftKey) {
+                            pressedOperator("+");
+                        } else {
+                            pressedOperator("=");
+                        }
+                        break;
+                    case 189:
+                        pressedOperator("-");
+                        break;
+                    case 190:
+                        pressedOperator(".");
+                        break;
+                    case 191:
+                        pressedOperator("/");
+                        break;
+                    case 8:
+                        pressedOperator("CE");
+                        break;
+                }
+            });
+        </script>
+    </body>
+</html>
